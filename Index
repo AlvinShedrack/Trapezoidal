@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ChannelTrack">
+    <title>ChannelTrack Civil | Trapezoidal Channel Progress PWA</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono for Engineering Precision -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Dynamic PWA Manifest Link (Populated via JS for single-file offline installability) -->
+    <link rel="manifest" id="pwa-manifest">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        concrete: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom animations & sunlit field-screen optimizations */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .section-card {
+            transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .section-card:active {
+            transform: scale(0.95);
+        }
+
+        .section-selected {
+            outline: 3px solid #0f172a;
+            outline-offset: 2px;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.25);
+        }
+
+        /* Smooth progress bar transitions */
+        .progress-segment {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-amber-200 selection:text-slate-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-lg border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <!-- Trapezoidal Channel SVG Logo -->
+                <div class="bg-amber-500 text-slate-950 p-2 rounded-xl shadow-inner flex-shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 6h4l3 12h6l3-12h4"/>
+                        <path d="M7 12h10" stroke-dasharray="2 2"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">ChannelTrack</h1>
+                        <span class="text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full">Offline PWA</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Trapezoidal Channel 4.1m Bay Progress & Chainage Control</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2">
+                <button id="btn-install-pwa" class="hidden items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl shadow transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Install App</span>
+                </button>
+
+                <button onclick="openModal('modal-pwa-guide')" title="Offline & Home Screen Setup" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                </button>
+
+                <button onclick="openModal('modal-data-tools')" title="Export / Backup Data" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Channel Selector & Sub-Navigation Strip -->
+    <div class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            
+            <!-- Active Channel Picker -->
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+                <div class="relative flex-1 max-w-md">
+                    <label for="channel-select" class="sr-only">Select Channel</label>
+                    <select id="channel-select" onchange="selectChannel(this.value)" class="w-full appearance-none bg-slate-100 hover:bg-slate-200/70 border-2 border-slate-300 text-slate-900 font-bold text-sm sm:text-base rounded-xl pl-3.5 pr-10 py-2.5 focus:outline-none focus:border-slate-900 transition cursor-pointer truncate">
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-600">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                </div>
+
+                <button onclick="openChannelModal('create')" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm px-3.5 py-2.5 rounded-xl shadow-sm transition flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span class="hidden sm:inline">New Channel</span>
+                </button>
+
+                <button id="btn-edit-channel" onclick="openChannelModal('edit')" title="Edit Channel" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                </button>
+            </div>
+
+            <!-- View Switcher Tabs -->
+            <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start md:self-auto w-full md:w-auto">
+                <button id="tab-field" onclick="switchView('field')" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-slate-900 shadow-sm">
+                    <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    <span>Chainage Strip Map</span>
+                </button>
+                <button id="tab-daily" onclick="switchView('daily')" class="flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Daily Progress Log</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 pb-28">
+
+        <!-- Empty State (Shown only if all channels are deleted) -->
+        <div id="empty-state" class="hidden bg-white rounded-2xl border-2 border-dashed border-slate-300 p-10 text-center max-w-lg mx-auto my-10">
+            <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900">No Trapezoidal Channels Found</h2>
+            <p class="text-sm text-slate-600 mt-2">Create your first channel with its total length in meters. The system will automatically divide it into 4.1m sections starting at chainage <span class="font-mono font-bold text-slate-800">0+000</span>.</p>
+            <button onclick="openChannelModal('create')" class="mt-5 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-3 rounded-xl shadow transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Create First Channel</span>
+            </button>
+        </div>
+
+        <!-- Active Channel Dashboard -->
+        <div id="dashboard-content" class="space-y-5">
+
+            <!-- Channel Metadata & KPI Summary Card -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="channel-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Main Drain North</h2>
+                            <span id="channel-chainage-badge" class="font-mono text-xs sm:text-sm font-bold bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg">0+000 → 0+082.0</span>
+                        </div>
+                        <p id="channel-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Total Length: 82.0 m • 20 Sections @ 4.1m standard bay</p>
+                    </div>
+
+                    <!-- Date Stamp Selector for Field Logging -->
+                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 p-2 rounded-xl self-start lg:self-auto">
+                        <label for="active-work-date" class="text-xs font-bold uppercase tracking-wider text-slate-500 pl-1">Work Date:</label>
+                        <input type="date" id="active-work-date" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                    </div>
+                </div>
+
+                <!-- 4-Stage KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+                    <!-- Not Started -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Not Started</span>
+                            <span class="w-3 h-3 rounded-full bg-slate-400"></span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <span id="kpi-not-started-m" class="text-xl sm:text-2xl font-extrabold font-mono text-slate-800">0.0m</span>
+                            <span id="kpi-not-started-pct" class="text-xs font-bold text-slate-500">0%</span>
+                        </div>
+                        <p id="kpi-not-started-cnt" class="text-xs text-slate-500 mt-0.5">0 sections</p>
+                    </div>
+
+                    <!-- Excavated -->
+                    <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Excavated</span>
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <span id="kpi-excavated-m" class="text-xl sm:text-2xl font-extrabold font-mono text-amber-900">0.0m</span>
+                            <span id="kpi-excavated-pct" class="text-xs font-bold text-amber-700">0%</span>
+                        </div>
+                        <p id="kpi-excavated-cnt" class="text-xs text-amber-700 mt-0.5">0 sections</p>
+                    </div>
+
+                    <!-- Ready for Casting -->
+                    <div class="bg-sky-50/80 border border-sky-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-800">Ready to Cast</span>
+                            <span class="w-3 h-3 rounded-full bg-sky-500"></span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <span id="kpi-ready-m" class="text-xl sm:text-2xl font-extrabold font-mono text-sky-900">0.0m</span>
+                            <span id="kpi-ready-pct" class="text-xs font-bold text-sky-700">0%</span>
+                        </div>
+                        <p id="kpi-ready-cnt" class="text-xs text-sky-700 mt-0.5">0 sections</p>
+                    </div>
+
+                    <!-- Casted -->
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Casted</span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        </div>
+                        <div class="mt-2 flex items-baseline justify-between">
+                            <span id="kpi-casted-m" class="text-xl sm:text-2xl font-extrabold font-mono text-emerald-900">0.0m</span>
+                            <span id="kpi-casted-pct" class="text-xs font-bold text-emerald-700">0%</span>
+                        </div>
+                        <p id="kpi-casted-cnt" class="text-xs text-emerald-700 mt-0.5">0 sections</p>
+                    </div>
+                </div>
+
+                <!-- Segmented Multi-Stage Linear Progress Bar -->
+                <div class="mt-4">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+                        <span>Linear Completion Profile (Cumulative Stages)</span>
+                        <span id="overall-casted-summary" class="font-mono text-emerald-700">0% Casted</span>
+                    </div>
+                    <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden flex shadow-inner">
+                        <div id="bar-casted" class="progress-segment bg-emerald-500 h-full" style="width: 0%" title="Casted"></div>
+                        <div id="bar-ready" class="progress-segment bg-sky-500 h-full" style="width: 0%" title="Ready for Casting"></div>
+                        <div id="bar-excavated" class="progress-segment bg-amber-500 h-full" style="width: 0%" title="Excavated"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 1: CHAINAGE STRIP MAP & INTERACTIVE BAYS -->
+            <section id="view-field" class="space-y-4">
+                
+                <!-- Toolbar: Filter, Multi-Select Mode & Range Batch Selector -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    
+                    <!-- Status Filter Pills -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+                        <button onclick="setFilter('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition whitespace-nowrap">All Bays</button>
+                        <button onclick="setFilter('not_started')" data-filter="not_started" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap">Not Started</button>
+                        <button onclick="setFilter('excavated')" data-filter="excavated" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 transition whitespace-nowrap">Excavated</button>
+                        <button onclick="setFilter('ready')" data-filter="ready" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-100 text-sky-900 hover:bg-sky-200 transition whitespace-nowrap">Ready to Cast</button>
+                        <button onclick="setFilter('casted')" data-filter="casted" class="filter-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 transition whitespace-nowrap">Casted</button>
+                    </div>
+
+                    <!-- Multi-Select & Range Controls -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button id="btn-toggle-multiselect" onclick="toggleMultiSelectMode()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span id="multiselect-label">Multi-Select: OFF</span>
+                        </button>
+
+                        <button onclick="openRangeModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                            <span>Batch Range Update</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visual Trapezoidal Cross-Section Legend Banner -->
+                <div class="bg-slate-800 text-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                    <div class="flex items-center gap-3">
+                        <!-- Mini Trapezoidal Section Diagram -->
+                        <svg class="w-14 h-8 text-amber-400 flex-shrink-0" viewBox="0 0 80 44" fill="none">
+                            <path d="M4 8H18L28 36H52L62 8H76" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M21 18H59" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3"/>
+                            <text x="40" y="31" fill="#94a3b8" font-size="8" font-family="monospace" text-anchor="middle">4.1m BAY</text>
+                        </svg>
+                        <div>
+                            <p class="font-bold text-white">Tap any 4.1m section card below to log progress</p>
+                            <p class="text-slate-400">Enable <span class="text-amber-300 font-semibold">Multi-Select</span> to tap multiple sections at once, or use <span class="text-amber-300 font-semibold">Batch Range Update</span>.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 font-mono text-[11px] bg-slate-900/70 px-3 py-1.5 rounded-xl border border-slate-700">
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-slate-400 inline-block"></i>0:Pending</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></i>1:Excav</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></i>2:Ready</span>
+                        <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></i>3:Casted</span>
+                    </div>
+                </div>
+
+                <!-- Grid of 4.1m Chainage Section Cards -->
+                <div id="sections-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </section>
+
+            <!-- VIEW 2: DAILY PROGRESS LOG & REPORTING -->
+            <section id="view-daily" class="hidden space-y-4">
+                
+                <!-- Daily Report Filter & Export Header -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Daily Construction Progress Log</h3>
+                        <p class="text-xs text-slate-500">Aggregated daily outputs across Excavation, Ready for Casting, and Casted concrete bays.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="daily-scope-select" onchange="renderDailyLog()" class="bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none">
+                            <option value="current">Current Channel Only</option>
+                            <option value="all">All Channels Combined</option>
+                        </select>
+                        <button onclick="exportCSVReport()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daily Log Cards Container -->
+                <div id="daily-log-container" class="space-y-3">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Floating Multi-Select Action Bar -->
+    <div id="floating-batch-bar" class="hidden fixed bottom-4 inset-x-4 max-w-2xl mx-auto bg-slate-900 text-white rounded-2xl shadow-2xl border border-slate-700 p-3.5 z-40 animate-slide-up">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div>
+                    <span id="selected-count-badge" class="font-mono font-extrabold text-amber-400 text-base">0 bays selected</span>
+                    <p id="selected-meters-badge" class="text-xs text-slate-400 font-mono">0.0 m linear total</p>
+                </div>
+                <button onclick="clearSelection()" class="text-xs font-bold text-slate-300 hover:text-white underline px-2 py-1">Clear</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto">
+                <button onclick="applyBatchStatus('not_started')" class="px-2.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition">Reset</button>
+                <button onclick="applyBatchStatus('excavated')" class="px-2.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">Excavated</button>
+                <button onclick="applyBatchStatus('ready')" class="px-2.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold transition">Ready</button>
+                <button onclick="applyBatchStatus('casted')" class="px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">Casted</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 1: Single Section Status & History Inspector -->
+    <div id="modal-section" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <span id="modal-sec-number" class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Section #1</span>
+                    <h3 id="modal-sec-chainage" class="text-lg font-extrabold font-mono">0+000 → 0+004.1</h3>
+                </div>
+                <button onclick="closeModal('modal-section')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <span class="text-xs font-bold text-slate-500 uppercase">Bay Length</span>
+                    <span id="modal-sec-length" class="font-mono font-extrabold text-slate-900">4.10 m</span>
+                </div>
+
+                <div>
+                    <label for="modal-sec-date" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Completion Date for Stage</label>
+                    <input type="date" id="modal-sec-date" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                </div>
+
+                <div>
+                    <span class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Set Progress Stage</span>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="updateSingleSectionStatus('not_started')" id="btn-stage-not_started" class="stage-choice-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
+                            <span class="w-3 h-3 rounded-full bg-slate-400"></span>
+                            <span class="font-bold text-sm text-slate-900">Not Started</span>
+                            <span class="text-[11px] text-slate-500">Original ground</span>
+                        </button>
+
+                        <button onclick="updateSingleSectionStatus('excavated')" id="btn-stage-excavated" class="stage-choice-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                            <span class="font-bold text-sm text-amber-950">Excavated</span>
+                            <span class="text-[11px] text-amber-700">Trapezoid cut done</span>
+                        </button>
+
+                        <button onclick="updateSingleSectionStatus('ready')" id="btn-stage-ready" class="stage-choice-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
+                            <span class="w-3 h-3 rounded-full bg-sky-500"></span>
+                            <span class="font-bold text-sm text-sky-950">Ready to Cast</span>
+                            <span class="text-[11px] text-sky-700">Blinding / formwork OK</span>
+                        </button>
+
+                        <button onclick="updateSingleSectionStatus('casted')" id="btn-stage-casted" class="stage-choice-btn p-3 rounded-xl border-2 text-left transition flex flex-col gap-1">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            <span class="font-bold text-sm text-emerald-950">Casted</span>
+                            <span class="text-[11px] text-emerald-700">Concrete poured</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stage Date Audit Trail -->
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5 text-xs">
+                    <p class="font-bold text-slate-700 uppercase tracking-wider text-[10px]">Recorded Stage Dates</p>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Excavated Date:</span>
+                        <span id="audit-excavated" class="font-mono font-bold text-slate-900">—</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Ready for Casting Date:</span>
+                        <span id="audit-ready" class="font-mono font-bold text-slate-900">—</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Casted Date:</span>
+                        <span id="audit-casted" class="font-mono font-bold text-slate-900">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Create / Edit Trapezoidal Channel -->
+    <div id="modal-channel" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 id="modal-channel-title" class="text-lg font-extrabold">New Trapezoidal Channel</h3>
+                <button onclick="closeModal('modal-channel')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="channel-form" onsubmit="saveChannel(event)" class="p-5 space-y-4">
+                <input type="hidden" id="channel-form-mode" value="create">
+                
+                <div>
+                    <label for="input-channel-name" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Channel Name / Code *</label>
+                    <input type="text" id="input-channel-name" required placeholder="e.g., Channel CH-01 (East Collector)" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-channel-length" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Total Length (m) *</label>
+                        <input type="number" id="input-channel-length" step="0.1" min="1" max="50000" required oninput="updateSegmentationPreview()" placeholder="e.g., 123.0" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Standard Bay</label>
+                        <div class="bg-slate-100 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-600">4.10 m</div>
+                    </div>
+                </div>
+
+                <!-- Live Chainage Calculation Preview -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs space-y-1">
+                    <p class="font-bold text-amber-900 uppercase tracking-wider text-[10px]">Auto-Segmentation Preview</p>
+                    <p id="preview-chainage-range" class="font-mono font-bold text-slate-900 text-sm">0+000 → 0+000.0</p>
+                    <p id="preview-sections-breakdown" class="text-amber-800">Enter length to calculate 4.1m sections.</p>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 gap-2">
+                    <button type="button" id="btn-delete-channel" onclick="promptDeleteChannel()" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition">
+                        Delete Channel
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeModal('modal-channel')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">Cancel</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">Save Channel</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Batch Range Update (By Section # or Chainage) -->
+    <div id="modal-range" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold">Batch Range Update</h3>
+                    <p class="text-xs text-slate-400">Update consecutive 4.1m bays in one step</p>
+                </div>
+                <button onclick="closeModal('modal-range')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form onsubmit="submitRangeUpdate(event)" class="p-5 space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="range-start-sec" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">From Section</label>
+                        <select id="range-start-sec" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900"></select>
+                    </div>
+                    <div>
+                        <label for="range-end-sec" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">To Section</label>
+                        <select id="range-end-sec" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2.5 text-xs font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900"></select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="range-status" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Target Progress Stage</label>
+                    <select id="range-status" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                        <option value="excavated">1. Excavated</option>
+                        <option value="ready">2. Ready for Casting</option>
+                        <option value="casted" selected>3. Casted</option>
+                        <option value="not_started">0. Not Started (Reset)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="range-date" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Work Completion Date</label>
+                    <input type="date" id="range-date" required class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-range')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow">Apply to Range</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Data Backup, Restore & Export -->
+    <div id="modal-data-tools" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="text-lg font-extrabold">Offline Data & Reports</h3>
+                <button onclick="closeModal('modal-data-tools')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">All channel progress is automatically saved locally on your device. Export backups regularly or share daily CSV progress sheets with the site office.</p>
+                
+                <div class="space-y-2.5">
+                    <button onclick="exportCSVReport()" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 font-bold text-sm transition">
+                        <span>Export Site Progress Spreadsheet (.CSV)</span>
+                        <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    </button>
+
+                    <button onclick="exportJSONBackup()" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-900 font-bold text-sm transition">
+                        <span>Download Full Device Backup (.JSON)</span>
+                        <svg class="w-5 h-5 text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                    </button>
+
+                    <label class="w-full flex items-center justify-between p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 font-bold text-sm transition cursor-pointer">
+                        <span>Restore Backup from File (.JSON)</span>
+                        <svg class="w-5 h-5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                        <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Install to Home Screen & Offline Setup Guide -->
+    <div id="modal-pwa-guide" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    <h3 class="text-lg font-extrabold">Install & Offline Field Guide</h3>
+                </div>
+                <button onclick="closeModal('modal-pwa-guide')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-sm text-slate-700 max-h-[80vh] overflow-y-auto">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-950">
+                    <p class="font-bold">100% Offline Ready</p>
+                    <p class="text-xs mt-1">Once opened or added to your Home Screen, this app works with zero mobile signal or Wi-Fi. All data is stored inside your browser's offline storage.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="border border-slate-200 rounded-xl p-3.5">
+                        <h4 class="font-extrabold text-slate-900">Android (Chrome / Edge)</h4>
+                        <ol class="list-decimal list-inside text-xs text-slate-600 mt-1.5 space-y-1">
+                            <li>Tap the <strong>Install App</strong> button in the top bar (if visible), or tap the browser menu (<strong class="font-mono">⋮</strong>).</li>
+                            <li>Select <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</li>
+                            <li>Launch directly from your phone's app drawer in full-screen mode.</li>
+                        </ol>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-3.5">
+                        <h4 class="font-extrabold text-slate-900">iPhone / iPad (Safari)</h4>
+                        <ol class="list-decimal list-inside text-xs text-slate-600 mt-1.5 space-y-1">
+                            <li>Tap the <strong>Share</strong> icon at the bottom of Safari.</li>
+                            <li>Scroll down and tap <strong>"Add to Home Screen"</strong>.</li>
+                            <li>Tap <strong>Add</strong> in the top-right corner.</li>
+                        </ol>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50">
+                        <h4 class="font-extrabold text-slate-900">Download Standalone HTML File</h4>
+                        <p class="text-xs text-slate-600 mt-1">Save a copy of this single-file PWA directly to your device or share it with field engineers via WhatsApp/Bluetooth.</p>
+                        <button onclick="downloadStandaloneApp()" class="mt-2.5 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Download channel_tracker.html</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog (Replaces native confirm()) -->
+    <div id="modal-confirm" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4 animate-slide-up">
+            <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+            <p id="confirm-message" class="text-sm text-slate-600">Are you sure you want to proceed?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-confirm')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button>
+                <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Non-Intrusive Toast Notification -->
+    <div id="toast" class="hidden fixed top-16 right-4 z-50 bg-slate-900 text-white border border-slate-700 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 animate-slide-up">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
+        <span id="toast-message">Saved</span>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. CONSTANTS & STATE MANAGEMENT
+           ========================================================================== */
+        const BAY_LENGTH = 4.1; // Standard 4.1m trapezoidal channel section length
+        const STORAGE_KEY = 'channel_track_pwa_v1';
+
+        const STATUS_META = {
+            not_started: {
+                label: 'Not Started',
+                short: 'Pending',
+                cardBg: 'bg-white hover:bg-slate-50 border-slate-300',
+                badgeBg: 'bg-slate-200 text-slate-700',
+                dot: 'bg-slate-400',
+                order: 0
+            },
+            excavated: {
+                label: 'Excavated',
+                short: 'Excavated',
+                cardBg: 'bg-amber-50 hover:bg-amber-100/80 border-amber-400',
+                badgeBg: 'bg-amber-500 text-slate-950',
+                dot: 'bg-amber-500',
+                order: 1
+            },
+            ready: {
+                label: 'Ready for Casting',
+                short: 'Ready',
+                cardBg: 'bg-sky-50 hover:bg-sky-100/80 border-sky-400',
+                badgeBg: 'bg-sky-500 text-slate-950',
+                dot: 'bg-sky-500',
+                order: 2
+            },
+            casted: {
+                label: 'Casted',
+                short: 'Casted',
+                cardBg: 'bg-emerald-50 hover:bg-emerald-100/80 border-emerald-500',
+                badgeBg: 'bg-emerald-500 text-slate-950',
+                dot: 'bg-emerald-500',
+                order: 3
+            }
+        };
+
+        let appState = {
+            channels: [],
+            activeChannelId: null,
+            currentView: 'field', // 'field' | 'daily'
+            activeFilter: 'all',
+            multiSelectMode: false,
+            selectedSectionIds: new Set(),
+            editingSectionId: null
+        };
+
+        /* ==========================================================================
+           2. CHAINAGE FORMATTING & SEGMENTATION ENGINE (4.1m Bays from 0+000)
+           ========================================================================== */
+        /**
+         * Formats a distance in meters into civil engineering chainage notation (e.g., 0+000, 0+004.1, 1+230.0)
+         */
+        function formatChainage(meters, forceDecimal = false) {
+            const rounded = Math.round(meters * 10) / 10;
+            const km = Math.floor(rounded / 1000);
+            const rem = rounded - (km * 1000);
+            const intPart = Math.floor(rem);
+            const decPart = Math.round((rem - intPart) * 10);
+
+            const paddedInt = String(intPart).padStart(3, '0');
+            if (decPart === 0 && !forceDecimal) {
+                return `${km}+${paddedInt}`;
+            }
+            return `${km}+${paddedInt}.${decPart}`;
+        }
+
+        /**
+         * Generates 4.1-meter sections starting at 0+000 up to totalLength.
+         * Preserves existing section progress if channel length is edited.
+         */
+        function generateSections(totalLength, existingSections = []) {
+            const sections = [];
+            let currentStart = 0;
+            let index = 1;
+
+            // Avoid floating point drift by working in tenths of a meter
+            const totalTenths = Math.round(totalLength * 10);
+            const bayTenths = Math.round(BAY_LENGTH * 10); // 41 tenths
+
+            let startTenths = 0;
+            while (startTenths < totalTenths) {
+                const endTenths = Math.min(startTenths + bayTenths, totalTenths);
+                const startM = startTenths / 10;
+                const endM = endTenths / 10;
+                const segLength = Math.round((endM - startM) * 10) / 10;
+
+                const prev = existingSections[index - 1];
+                sections.push({
+                    id: prev ? prev.id : `sec_${Date.now()}_${index}_${Math.random().toString(36).slice(2, 6)}`,
+                    index: index,
+                    startM: startM,
+                    endM: endM,
+                    length: segLength,
+                    startChainage: formatChainage(startM, startM > 0),
+                    endChainage: formatChainage(endM, true),
+                    status: prev ? prev.status : 'not_started',
+                    dates: prev && prev.dates ? { ...prev.dates } : {
+                        excavated: null,
+                        ready: null,
+                        casted: null
+                    }
+                });
+
+                startTenths = endTenths;
+                index++;
+            }
+            return sections;
+        }
+
+        /* ==========================================================================
+           3. STORAGE & SEED DATA INITIALIZATION
+           ========================================================================== */
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function getOffsetDateISO(daysAgo) {
+            const now = new Date();
+            now.setDate(now.getDate() - daysAgo);
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.channels)) {
+                        appState.channels = parsed.channels;
+                        appState.activeChannelId = parsed.activeChannelId || (parsed.channels[0] ? parsed.channels[0].id : null);
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to read localStorage:', err);
+            }
+
+            // First-run realistic engineering sample data so user sees immediate visual utility
+            const d2 = getOffsetDateISO(2);
+            const d1 = getOffsetDateISO(1);
+            const d0 = getTodayISO();
+
+            const sample1Sections = generateSections(82.0); // Exactly 20 bays of 4.1m
+            sample1Sections.forEach((sec, idx) => {
+                if (idx < 6) {
+                    sec.status = 'casted';
+                    sec.dates = { excavated: d2, ready: d1, casted: d0 };
+                } else if (idx < 10) {
+                    sec.status = 'ready';
+                    sec.dates = { excavated: d1, ready: d0, casted: null };
+                } else if (idx < 14) {
+                    sec.status = 'excavated';
+                    sec.dates = { excavated: d0, ready: null, casted: null };
+                }
+            });
+
+            const sample2Sections = generateSections(50.0); // 12 bays of 4.1m + 1 remainder bay of 0.8m
+            sample2Sections.forEach((sec, idx) => {
+                if (idx < 3) {
+                    sec.status = 'casted';
+                    sec.dates = { excavated: d1, ready: d1, casted: d0 };
+                } else if (idx < 5) {
+                    sec.status = 'excavated';
+                    sec.dates = { excavated: d0, ready: null, casted: null };
+                }
+            });
+
+            appState.channels = [
+                {
+                    id: 'ch_main_north',
+                    name: 'Channel A - Main Interceptor',
+                    totalLength: 82.0,
+                    createdAt: d2,
+                    sections: sample1Sections
+                },
+                {
+                    id: 'ch_east_spur',
+                    name: 'Channel B - East Lateral Drain',
+                    totalLength: 50.0,
+                    createdAt: d1,
+                    sections: sample2Sections
+                }
+            ];
+            appState.activeChannelId = appState.channels[0].id;
+            saveState();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    channels: appState.channels,
+                    activeChannelId: appState.activeChannelId
+                }));
+            } catch (err) {
+                showToast('Warning: Storage limit reached');
+            }
+        }
+
+        function getActiveChannel() {
+            return appState.channels.find(c => c.id === appState.activeChannelId) || null;
+        }
+
+        /* ==========================================================================
+           4. UI RENDERING ENGINE
+           ========================================================================== */
+        function renderAll() {
+            renderChannelSelector();
+            const channel = getActiveChannel();
+
+            const emptyEl = document.getElementById('empty-state');
+            const dashEl = document.getElementById('dashboard-content');
+            const editBtn = document.getElementById('btn-edit-channel');
+
+            if (!channel) {
+                emptyEl.classList.remove('hidden');
+                dashEl.classList.add('hidden');
+                editBtn.classList.add('hidden');
+                clearSelection();
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            dashEl.classList.remove('hidden');
+            editBtn.classList.remove('hidden');
+
+            renderChannelKPIs(channel);
+            renderSectionsGrid(channel);
+            renderDailyLog();
+            updateFloatingBatchBar();
+        }
+
+        function renderChannelSelector() {
+            const select = document.getElementById('channel-select');
+            select.innerHTML = '';
+
+            if (appState.channels.length === 0) {
+                const opt = document.createElement('option');
+                opt.textContent = 'No channels available';
+                select.appendChild(opt);
+                select.disabled = true;
+                return;
+            }
+
+            select.disabled = false;
+            appState.channels.forEach(ch => {
+                const opt = document.createElement('option');
+                opt.value = ch.id;
+                const endCh = formatChainage(ch.totalLength, true);
+                opt.textContent = `${ch.name} (${ch.totalLength.toFixed(1)}m | 0+000 → ${endCh})`;
+                if (ch.id === appState.activeChannelId) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderChannelKPIs(channel) {
+            const endChainage = formatChainage(channel.totalLength, true);
+            document.getElementById('channel-title').textContent = channel.name;
+            document.getElementById('channel-chainage-badge').textContent = `0+000 → ${endChainage}`;
+
+            const fullBays = channel.sections.filter(s => Math.abs(s.length - BAY_LENGTH) < 0.05).length;
+            const remBay = channel.sections.find(s => Math.abs(s.length - BAY_LENGTH) >= 0.05);
+            let subText = `Total Length: ${channel.totalLength.toFixed(1)} m • ${channel.sections.length} Sections (${fullBays} × 4.1m`;
+            if (remBay) subText += ` + 1 × ${remBay.length.toFixed(1)}m end bay)`;
+            else subText += `)`;
+            document.getElementById('channel-subtitle').textContent = subText;
+
+            // Calculate stage metrics
+            const stats = {
+                not_started: { m: 0, count: 0 },
+                excavated: { m: 0, count: 0 },
+                ready: { m: 0, count: 0 },
+                casted: { m: 0, count: 0 }
+            };
+
+            channel.sections.forEach(sec => {
+                stats[sec.status].m += sec.length;
+                stats[sec.status].count += 1;
+            });
+
+            const total = channel.totalLength || 1;
+            const pct = (val) => Math.round((val / total) * 100);
+
+            document.getElementById('kpi-not-started-m').textContent = `${stats.not_started.m.toFixed(1)}m`;
+            document.getElementById('kpi-not-started-pct').textContent = `${pct(stats.not_started.m)}%`;
+            document.getElementById('kpi-not-started-cnt').textContent = `${stats.not_started.count} bays`;
+
+            document.getElementById('kpi-excavated-m').textContent = `${stats.excavated.m.toFixed(1)}m`;
+            document.getElementById('kpi-excavated-pct').textContent = `${pct(stats.excavated.m)}%`;
+            document.getElementById('kpi-excavated-cnt').textContent = `${stats.excavated.count} bays`;
+
+            document.getElementById('kpi-ready-m').textContent = `${stats.ready.m.toFixed(1)}m`;
+            document.getElementById('kpi-ready-pct').textContent = `${pct(stats.ready.m)}%`;
+            document.getElementById('kpi-ready-cnt').textContent = `${stats.ready.count} bays`;
+
+            document.getElementById('kpi-casted-m').textContent = `${stats.casted.m.toFixed(1)}m`;
+            document.getElementById('kpi-casted-pct').textContent = `${pct(stats.casted.m)}%`;
+            document.getElementById('kpi-casted-cnt').textContent = `${stats.casted.count} bays`;
+
+            // Stacked Progress Bar
+            const castedPct = (stats.casted.m / total) * 100;
+            const readyPct = (stats.ready.m / total) * 100;
+            const excavPct = (stats.excavated.m / total) * 100;
+
+            document.getElementById('bar-casted').style.width = `${castedPct}%`;
+            document.getElementById('bar-ready').style.width = `${readyPct}%`;
+            document.getElementById('bar-excavated').style.width = `${excavPct}%`;
+            document.getElementById('overall-casted-summary').textContent = `${castedPct.toFixed(1)}% Casted (${stats.casted.m.toFixed(1)}m / ${channel.totalLength.toFixed(1)}m)`;
+        }
+
+        function renderSectionsGrid(channel) {
+            const grid = document.getElementById('sections-grid');
+            grid.innerHTML = '';
+
+            const filtered = channel.sections.filter(sec => {
+                if (appState.activeFilter === 'all') return true;
+                return sec.status === appState.activeFilter;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500 font-medium">No 4.1m sections match the selected status filter.</div>`;
+                return;
+            }
+
+            filtered.forEach(sec => {
+                const meta = STATUS_META[sec.status];
+                const isSelected = appState.selectedSectionIds.has(sec.id);
+                const activeDate = sec.dates[sec.status] || '';
+
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.onclick = () => handleSectionTap(sec.id);
+                card.className = `section-card text-left rounded-2xl border-2 p-3 flex flex-col justify-between shadow-sm relative ${meta.cardBg} ${isSelected ? 'section-selected' : ''}`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1 w-full">
+                        <span class="font-mono text-[11px] font-extrabold text-slate-500">#${String(sec.index).padStart(2, '0')}</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-md ${meta.badgeBg}">${meta.short}</span>
+                    </div>
+
+                    <div class="my-2.5">
+                        <div class="font-mono text-xs sm:text-sm font-extrabold text-slate-900 leading-tight">${sec.startChainage}</div>
+                        <div class="font-mono text-[11px] font-semibold text-slate-500">to ${sec.endChainage}</div>
+                    </div>
+
+                    <div class="flex items-center justify-between w-full pt-2 border-t border-black/5 text-[11px]">
+                        <span class="font-mono font-bold text-slate-700">${sec.length.toFixed(1)}m</span>
+                        <span class="font-mono text-slate-500 truncate max-w-[85px]">${activeDate ? activeDate.slice(5) : '—'}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderDailyLog() {
+            const container = document.getElementById('daily-log-container');
+            const scope = document.getElementById('daily-scope-select').value;
+            const channelsToScan = scope === 'all' ? appState.channels : [getActiveChannel()].filter(Boolean);
+
+            // Map date -> { excavated: [], ready: [], casted: [] }
+            const dateMap = {};
+
+            channelsToScan.forEach(ch => {
+                ch.sections.forEach(sec => {
+                    ['excavated', 'ready', 'casted'].forEach(stage => {
+                        const d = sec.dates && sec.dates[stage];
+                        if (d) {
+                            if (!dateMap[d]) {
+                                dateMap[d] = { excavated: [], ready: [], casted: [] };
+                            }
+                            dateMap[d][stage].push({
+                                channelName: ch.name,
+                                index: sec.index,
+                                chainage: `${sec.startChainage} → ${sec.endChainage}`,
+                                length: sec.length
+                            });
+                        }
+                    });
+                });
+            });
+
+            const sortedDates = Object.keys(dateMap).sort((a, b) => b.localeCompare(a));
+
+            if (sortedDates.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
+                        <p class="font-bold text-slate-800">No dated field progress logged yet</p>
+                        <p class="text-xs text-slate-500 mt-1">Update any 4.1m section on the Chainage Strip Map to record daily production.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = sortedDates.map(dateStr => {
+                const entry = dateMap[dateStr];
+                const sumM = (arr) => arr.reduce((acc, item) => acc + item.length, 0);
+
+                const exM = sumM(entry.excavated);
+                const rdM = sumM(entry.ready);
+                const caM = sumM(entry.casted);
+
+                const renderStageBadgeList = (items, colorClasses, label) => {
+                    if (items.length === 0) return '';
+                    const tags = items.slice(0, 8).map(it =>
+                        `<span class="inline-block font-mono text-[11px] bg-white/80 border border-black/10 px-2 py-0.5 rounded-md">${scope === 'all' ? it.channelName.split(' ')[0] + ' ' : ''}#${it.index} (${it.chainage})</span>`
+                    ).join(' ');
+                    const extra = items.length > 8 ? `<span class="text-[11px] font-bold opacity-75">+${items.length - 8} more</span>` : '';
+                    return `
+                        <div class="rounded-xl p-3 border ${colorClasses}">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-extrabold uppercase tracking-wide">${label}</span>
+                                <span class="font-mono text-xs font-extrabold">${items.length} bays • ${sumM(items).toFixed(1)} m</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1">${tags} ${extra}</div>
+                        </div>
+                    `;
+                };
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <span class="bg-slate-900 text-white font-mono text-sm font-extrabold px-3 py-1 rounded-lg">${dateStr}</span>
+                                <span class="text-xs font-bold text-slate-500">${formatReadableDate(dateStr)}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs font-mono font-bold">
+                                <span class="text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg">Excav: ${exM.toFixed(1)}m</span>
+                                <span class="text-sky-700 bg-sky-50 border border-sky-200 px-2 py-1 rounded-lg">Ready: ${rdM.toFixed(1)}m</span>
+                                <span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">Casted: ${caM.toFixed(1)}m</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                            ${renderStageBadgeList(entry.excavated, 'bg-amber-50/70 border-amber-200 text-amber-950', 'Excavated')}
+                            ${renderStageBadgeList(entry.ready, 'bg-sky-50/70 border-sky-200 text-sky-950', 'Ready for Casting')}
+                            ${renderStageBadgeList(entry.casted, 'bg-emerald-50/70 border-emerald-200 text-emerald-950', 'Casted Concrete')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatReadableDate(iso) {
+            try {
+                const [y, m, d] = iso.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+            } catch {
+                return iso;
+            }
+        }
+
+        /* ==========================================================================
+           5. USER INTERACTIONS: SINGLE TAP, MULTI-SELECT, RANGE & CHANNEL CRUD
+           ========================================================================== */
+        function selectChannel(channelId) {
+            appState.activeChannelId = channelId;
+            clearSelection();
+            saveState();
+            renderAll();
+        }
+
+        function switchView(viewName) {
+            appState.currentView = viewName;
+            const tabField = document.getElementById('tab-field');
+            const tabDaily = document.getElementById('tab-daily');
+            const viewField = document.getElementById('view-field');
+            const viewDaily = document.getElementById('view-daily');
+
+            if (viewName === 'field') {
+                tabField.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-slate-900 shadow-sm';
+                tabDaily.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900';
+                viewField.classList.remove('hidden');
+                viewDaily.classList.add('hidden');
+            } else {
+                tabDaily.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition bg-white text-slate-900 shadow-sm';
+                tabField.className = 'flex-1 md:flex-initial flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition text-slate-600 hover:text-slate-900';
+                viewDaily.classList.remove('hidden');
+                viewField.classList.add('hidden');
+                renderDailyLog();
+            }
+        }
+
+        function setFilter(filterKey) {
+            appState.activeFilter = filterKey;
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                if (btn.dataset.filter === filterKey) {
+                    btn.classList.add('ring-2', 'ring-slate-900', 'ring-offset-1');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-slate-900', 'ring-offset-1');
+                }
+            });
+            const ch = getActiveChannel();
+            if (ch) renderSectionsGrid(ch);
+        }
+
+        function toggleMultiSelectMode() {
+            appState.multiSelectMode = !appState.multiSelectMode;
+            const btn = document.getElementById('btn-toggle-multiselect');
+            const lbl = document.getElementById('multiselect-label');
+
+            if (appState.multiSelectMode) {
+                btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border-2 border-slate-900 bg-amber-400 text-slate-950 transition shadow-sm';
+                lbl.textContent = 'Multi-Select: ON';
+            } else {
+                btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition';
+                lbl.textContent = 'Multi-Select: OFF';
+                clearSelection();
+            }
+        }
+
+        function handleSectionTap(sectionId) {
+            const channel = getActiveChannel();
+            if (!channel) return;
+
+            if (appState.multiSelectMode) {
+                if (appState.selectedSectionIds.has(sectionId)) {
+                    appState.selectedSectionIds.delete(sectionId);
+                } else {
+                    appState.selectedSectionIds.add(sectionId);
+                }
+                renderSectionsGrid(channel);
+                updateFloatingBatchBar();
+                return;
+            }
+
+            // Single section modal inspector
+            const sec = channel.sections.find(s => s.id === sectionId);
+            if (!sec) return;
+
+            appState.editingSectionId = sectionId;
+            document.getElementById('modal-sec-number').textContent = `Section #${sec.index}`;
+            document.getElementById('modal-sec-chainage').textContent = `${sec.startChainage} → ${sec.endChainage}`;
+            document.getElementById('modal-sec-length').textContent = `${sec.length.toFixed(2)} m`;
+            document.getElementById('modal-sec-date').value = document.getElementById('active-work-date').value || getTodayISO();
+
+            // Highlight current status button
+            document.querySelectorAll('.stage-choice-btn').forEach(b => {
+                b.classList.remove('border-slate-900', 'bg-slate-100', 'ring-2', 'ring-slate-900');
+                b.classList.add('border-slate-200');
+            });
+            const activeBtn = document.getElementById(`btn-stage-${sec.status}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200');
+                activeBtn.classList.add('border-slate-900', 'ring-2', 'ring-slate-900');
+            }
+
+            document.getElementById('audit-excavated').textContent = sec.dates.excavated || '—';
+            document.getElementById('audit-ready').textContent = sec.dates.ready || '—';
+            document.getElementById('audit-casted').textContent = sec.dates.casted || '—';
+
+            openModal('modal-section');
+        }
+
+        function applyStatusLogic(section, newStatus, workDate) {
+            section.status = newStatus;
+            if (newStatus === 'not_started') {
+                section.dates = { excavated: null, ready: null, casted: null };
+            } else if (newStatus === 'excavated') {
+                section.dates.excavated = workDate;
+                section.dates.ready = null;
+                section.dates.casted = null;
+            } else if (newStatus === 'ready') {
+                if (!section.dates.excavated) section.dates.excavated = workDate;
+                section.dates.ready = workDate;
+                section.dates.casted = null;
+            } else if (newStatus === 'casted') {
+                if (!section.dates.excavated) section.dates.excavated = workDate;
+                if (!section.dates.ready) section.dates.ready = workDate;
+                section.dates.casted = workDate;
+            }
+        }
+
+        function updateSingleSectionStatus(newStatus) {
+            const channel = getActiveChannel();
+            if (!channel || !appState.editingSectionId) return;
+
+            const sec = channel.sections.find(s => s.id === appState.editingSectionId);
+            if (!sec) return;
+
+            const workDate = document.getElementById('modal-sec-date').value || getTodayISO();
+            applyStatusLogic(sec, newStatus, workDate);
+
+            saveState();
+            closeModal('modal-section');
+            renderAll();
+            showToast(`Bay #${sec.index} (${sec.startChainage}) → ${STATUS_META[newStatus].label}`);
+        }
+
+        function updateFloatingBatchBar() {
+            const bar = document.getElementById('floating-batch-bar');
+            const channel = getActiveChannel();
+            if (!channel || appState.selectedSectionIds.size === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+
+            let totalMeters = 0;
+            channel.sections.forEach(s => {
+                if (appState.selectedSectionIds.has(s.id)) totalMeters += s.length;
+            });
+
+            document.getElementById('selected-count-badge').textContent = `${appState.selectedSectionIds.size} bay${appState.selectedSectionIds.size > 1 ? 's' : ''} selected`;
+            document.getElementById('selected-meters-badge').textContent = `${totalMeters.toFixed(1)} m linear total`;
+            bar.classList.remove('hidden');
+        }
+
+        function clearSelection() {
+            appState.selectedSectionIds.clear();
+            updateFloatingBatchBar();
+            const ch = getActiveChannel();
+            if (ch) renderSectionsGrid(ch);
+        }
+
+        function applyBatchStatus(newStatus) {
+            const channel = getActiveChannel();
+            if (!channel || appState.selectedSectionIds.size === 0) return;
+
+            const workDate = document.getElementById('active-work-date').value || getTodayISO();
+            let count = 0;
+
+            channel.sections.forEach(sec => {
+                if (appState.selectedSectionIds.has(sec.id)) {
+                    applyStatusLogic(sec, newStatus, workDate);
+                    count++;
+                }
+            });
+
+            saveState();
+            clearSelection();
+            renderAll();
+            showToast(`Updated ${count} bays to ${STATUS_META[newStatus].label}`);
+        }
+
+        /* ==========================================================================
+           6. BATCH RANGE MODAL LOGIC
+           ========================================================================== */
+        function openRangeModal() {
+            const channel = getActiveChannel();
+            if (!channel || channel.sections.length === 0) return;
+
+            const startSel = document.getElementById('range-start-sec');
+            const endSel = document.getElementById('range-end-sec');
+            startSel.innerHTML = '';
+            endSel.innerHTML = '';
+
+            channel.sections.forEach(sec => {
+                const label = `#${sec.index} (${sec.startChainage} → ${sec.endChainage})`;
+                const opt1 = new Option(label, sec.index);
+                const opt2 = new Option(label, sec.index);
+                startSel.add(opt1);
+                endSel.add(opt2);
+            });
+
+            endSel.value = channel.sections[channel.sections.length - 1].index;
+            document.getElementById('range-date').value = document.getElementById('active-work-date').value || getTodayISO();
+            openModal('modal-range');
+        }
+
+        function submitRangeUpdate(e) {
+            e.preventDefault();
+            const channel = getActiveChannel();
+            if (!channel) return;
+
+            const idxA = parseInt(document.getElementById('range-start-sec').value, 10);
+            const idxB = parseInt(document.getElementById('range-end-sec').value, 10);
+            const fromIdx = Math.min(idxA, idxB);
+            const toIdx = Math.max(idxA, idxB);
+            const status = document.getElementById('range-status').value;
+            const date = document.getElementById('range-date').value || getTodayISO();
+
+            let updatedCount = 0;
+            channel.sections.forEach(sec => {
+                if (sec.index >= fromIdx && sec.index <= toIdx) {
+                    applyStatusLogic(sec, status, date);
+                    updatedCount++;
+                }
+            });
+
+            saveState();
+            closeModal('modal-range');
+            renderAll();
+            showToast(`Batch updated ${updatedCount} bays (#${fromIdx} to #${toIdx})`);
+        }
+
+        /* ==========================================================================
+           7. CHANNEL CREATE / EDIT / DELETE LOGIC
+           ========================================================================== */
+        function openChannelModal(mode) {
+            document.getElementById('channel-form-mode').value = mode;
+            const nameInput = document.getElementById('input-channel-name');
+            const lenInput = document.getElementById('input-channel-length');
+            const delBtn = document.getElementById('btn-delete-channel');
+
+            if (mode === 'edit') {
+                const ch = getActiveChannel();
+                if (!ch) return;
+                document.getElementById('modal-channel-title').textContent = 'Edit Trapezoidal Channel';
+                nameInput.value = ch.name;
+                lenInput.value = ch.totalLength;
+                delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('modal-channel-title').textContent = 'New Trapezoidal Channel';
+                nameInput.value = '';
+                lenInput.value = '';
+                delBtn.classList.add('hidden');
+            }
+
+            updateSegmentationPreview();
+            openModal('modal-channel');
+        }
+
+        function updateSegmentationPreview() {
+            const val = parseFloat(document.getElementById('input-channel-length').value);
+            const rangeEl = document.getElementById('preview-chainage-range');
+            const descEl = document.getElementById('preview-sections-breakdown');
+
+            if (isNaN(val) || val <= 0) {
+                rangeEl.textContent = '0+000 → 0+000.0';
+                descEl.textContent = 'Enter total channel length in meters.';
+                return;
+            }
+
+            const endCh = formatChainage(val, true);
+            const previewSecs = generateSections(val);
+            const fullCount = previewSecs.filter(s => Math.abs(s.length - BAY_LENGTH) < 0.05).length;
+            const rem = previewSecs.find(s => Math.abs(s.length - BAY_LENGTH) >= 0.05);
+
+            rangeEl.textContent = `0+000 → ${endCh}`;
+            descEl.textContent = rem
+                ? `${previewSecs.length} total sections: ${fullCount} standard bays @ 4.1m + 1 end bay @ ${rem.length.toFixed(1)}m.`
+                : `${previewSecs.length} exact sections @ 4.1m each.`;
+        }
+
+        function saveChannel(e) {
+            e.preventDefault();
+            const mode = document.getElementById('channel-form-mode').value;
+            const name = document.getElementById('input-channel-name').value.trim();
+            const length = Math.round(parseFloat(document.getElementById('input-channel-length').value) * 10) / 10;
+
+            if (!name || isNaN(length) || length <= 0) return;
+
+            if (mode === 'create') {
+                const newCh = {
+                    id: `ch_${Date.now()}`,
+                    name: name,
+                    totalLength: length,
+                    createdAt: getTodayISO(),
+                    sections: generateSections(length)
+                };
+                appState.channels.push(newCh);
+                appState.activeChannelId = newCh.id;
+                showToast(`Created "${name}" (${newCh.sections.length} bays)`);
+            } else {
+                const ch = getActiveChannel();
+                if (ch) {
+                    ch.name = name;
+                    ch.totalLength = length;
+                    ch.sections = generateSections(length, ch.sections);
+                    showToast(`Updated "${name}"`);
+                }
+            }
+
+            saveState();
+            closeModal('modal-channel');
+            renderAll();
+        }
+
+        function promptDeleteChannel() {
+            const ch = getActiveChannel();
+            if (!ch) return;
+
+            document.getElementById('confirm-title').textContent = 'Delete Channel?';
+            document.getElementById('confirm-message').textContent = `Are you sure you want to permanently remove "${ch.name}" and all its recorded progress logs?`;
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                appState.channels = appState.channels.filter(c => c.id !== ch.id);
+                appState.activeChannelId = appState.channels[0] ? appState.channels[0].id : null;
+                saveState();
+                closeModal('modal-confirm');
+                closeModal('modal-channel');
+                renderAll();
+                showToast('Channel deleted');
+            };
+            openModal('modal-confirm');
+        }
+
+        /* ==========================================================================
+           8. EXPORT (CSV, JSON BACKUP, STANDALONE HTML) & IMPORT
+           ========================================================================== */
+        function exportCSVReport() {
+            const rows = [
+                ['Channel Name', 'Section #', 'Start Chainage', 'End Chainage', 'Length (m)', 'Current Status', 'Excavated Date', 'Ready for Casting Date', 'Casted Date']
+            ];
+
+            appState.channels.forEach(ch => {
+                ch.sections.forEach(sec => {
+                    rows.push([
+                        `"${ch.name.replace(/"/g, '""')}"`,
+                        sec.index,
+                        sec.startChainage,
+                        sec.endChainage,
+                        sec.length.toFixed(1),
+                        STATUS_META[sec.status].label,
+                        sec.dates.excavated || '',
+                        sec.dates.ready || '',
+                        sec.dates.casted || ''
+                    ]);
+                });
+            });
+
+            const csvContent = rows.map(r => r.join(',')).join('\n');
+            triggerDownload(csvContent, `Channel_Progress_Report_${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('CSV Progress Report downloaded');
+        }
+
+        function exportJSONBackup() {
+            const payload = JSON.stringify({
+                app: 'ChannelTrack Civil PWA',
+                exportedAt: new Date().toISOString(),
+                channels: appState.channels
+            }, null, 2);
+            triggerDownload(payload, `ChannelTrack_Backup_${getTodayISO()}.json`, 'application/json');
+            showToast('JSON Backup saved');
+        }
+
+        function importJSONBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.channels)) {
+                        throw new Error('Invalid backup file structure');
+                    }
+                    appState.channels = parsed.channels;
+                    appState.activeChannelId = parsed.channels[0] ? parsed.channels[0].id : null;
+                    saveState();
+                    closeModal('modal-data-tools');
+                    renderAll();
+                    showToast(`Restored ${parsed.channels.length} channel(s)`);
+                } catch (err) {
+                    showToast('Error: Invalid JSON backup file');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function downloadStandaloneApp() {
+            const htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            triggerDownload(htmlDoc, 'channel_tracker.html', 'text/html;charset=utf-8');
+            showToast('Standalone HTML file downloaded');
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        /* ==========================================================================
+           9. MODALS & TOAST HELPERS
+           ========================================================================== */
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2800);
+        }
+
+        /* ==========================================================================
+           10. PWA MANIFEST, ICON GENERATION & OFFLINE SERVICE WORKER
+           ========================================================================== */
+        function setupPWA() {
+            // Generate clean SVG app icon as data URI for Home Screen icon
+            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0f172a"/><path d="M72 150h76l58 212h100l58-212h76" fill="none" stroke="#f59e0b" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/><path d="M168 256h176" stroke="#38bdf8" stroke-width="22" stroke-dasharray="24 24" stroke-linecap="round"/></svg>`;
+            const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+            // Inject dynamic Web App Manifest
+            const manifest = {
+                name: 'ChannelTrack Civil — Trapezoidal Channel Progress',
+                short_name: 'ChannelTrack',
+                description: 'Offline field progress tracker for 4.1m trapezoidal channel sections.',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#f1f5f9',
+                theme_color: '#0f172a',
+                icons: [
+                    { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+
+            // Register inline Service Worker when served over HTTP/HTTPS
+            if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+                const swCode = `
+                    const CACHE_NAME = 'channeltrack-cache-v1';
+                    self.addEventListener('install', (e) => {
+                        self.skipWaiting();
+                        e.waitUntil(
+                            caches.open(CACHE_NAME).then((cache) => cache.addAll(['./']))
+                        );
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(self.clients.claim());
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(
+                            caches.match(e.request).then((cached) => {
+                                return cached || fetch(e.request).then((response) => {
+                                    const clone = response.clone();
+                                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+                                    return response;
+                                }).catch(() => cached);
+                            })
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
+
+            // Capture Android/Chrome beforeinstallprompt event
+            let deferredPrompt = null;
+            const installBtn = document.getElementById('btn-install-pwa');
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    installBtn.classList.add('hidden');
+                }
+                deferredPrompt = null;
+            });
+        }
+
+        /* ==========================================================================
+           11. BOOTSTRAP ON LOAD
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('active-work-date').value = getTodayISO();
+            loadState();
+            renderAll();
+            setupPWA();
+        });
+    </script>
+</body>
+</html>

@@ -118,7 +118,7 @@
                         <h1 class="font-extrabold text-lg sm:text-xl tracking-tight leading-none">ChannelTrack</h1>
                         <span class="text-[10px] font-mono uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full">Offline PWA</span>
                     </div>
-                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Trapezoidal Channel 4.1m Bay Progress & Chainage Control</p>
+                    <p class="text-xs text-slate-400 mt-0.5 hidden sm:block">Trapezoidal Channel 4.100m Bay Progress & Chainage Control</p>
                 </div>
             </div>
 
@@ -188,7 +188,7 @@
                 <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
             </div>
             <h2 class="text-xl font-extrabold text-slate-900">No Trapezoidal Channels Found</h2>
-            <p class="text-sm text-slate-600 mt-2">Create your first channel with its total length and start/end Easting and Northing. The system will automatically divide it into 4.1m sections starting at chainage <span class="font-mono font-bold text-slate-800">0+000</span>.</p>
+            <p class="text-sm text-slate-600 mt-2">Enter the start and end Easting and Northing. The channel length will be calculated from those coordinates and divided into 4.100m sections starting at chainage <span class="font-mono font-bold text-slate-800">0+000.000</span>.</p>
             <button onclick="openChannelModal('create')" class="mt-5 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-3 rounded-xl shadow transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                 <span>Create First Channel</span>
@@ -204,9 +204,9 @@
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
                             <h2 id="channel-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Main Drain North</h2>
-                            <span id="channel-chainage-badge" class="font-mono text-xs sm:text-sm font-bold bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg">0+000 → 0+082.0</span>
+                            <span id="channel-chainage-badge" class="font-mono text-xs sm:text-sm font-bold bg-slate-900 text-amber-400 px-2.5 py-1 rounded-lg">0+000.000 → 0+082.000</span>
                         </div>
-                        <p id="channel-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Total Length: 82.0 m • 20 Sections @ 4.1m standard bay</p>
+                        <p id="channel-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1 font-medium">Total Length: 82.000 m • 20 Sections @ 4.100m standard bay</p>
                     </div>
 
                     <!-- Date Stamp Selector for Field Logging -->
@@ -321,10 +321,10 @@
                         <svg class="w-14 h-8 text-amber-400 flex-shrink-0" viewBox="0 0 80 44" fill="none">
                             <path d="M4 8H18L28 36H52L62 8H76" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                             <path d="M21 18H59" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3"/>
-                            <text x="40" y="31" fill="#94a3b8" font-size="8" font-family="monospace" text-anchor="middle">4.1m BAY</text>
+                            <text x="40" y="31" fill="#94a3b8" font-size="8" font-family="monospace" text-anchor="middle">4.100m BAY</text>
                         </svg>
                         <div>
-                            <p class="font-bold text-white">Tap any 4.1m section card below to log progress</p>
+                            <p class="font-bold text-white">Tap any 4.100m section card below to log progress</p>
                             <p class="text-slate-400">Enable <span class="text-amber-300 font-semibold">Multi-Select</span> to tap multiple sections at once, or use <span class="text-amber-300 font-semibold">Batch Range Update</span>.</p>
                         </div>
                     </div>
@@ -336,7 +336,7 @@
                     </div>
                 </div>
 
-                <!-- Grid of 4.1m Chainage Section Cards -->
+                <!-- Grid of 4.100m Chainage Section Cards -->
                 <div id="sections-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                     <!-- Rendered dynamically via JS -->
                 </div>
@@ -397,7 +397,7 @@
             <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
                 <div>
                     <span id="modal-sec-number" class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Section #1</span>
-                    <h3 id="modal-sec-chainage" class="text-lg font-extrabold font-mono">0+000 → 0+004.1</h3>
+                    <h3 id="modal-sec-chainage" class="text-lg font-extrabold font-mono">0+000.000 → 0+004.100</h3>
                 </div>
                 <button onclick="closeModal('modal-section')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -407,7 +407,7 @@
             <div class="p-5 space-y-4">
                 <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3">
                     <span class="text-xs font-bold text-slate-500 uppercase">Bay Length</span>
-                    <span id="modal-sec-length" class="font-mono font-extrabold text-slate-900">4.10 m</span>
+                    <span id="modal-sec-length" class="font-mono font-extrabold text-slate-900">4.100 m</span>
                 </div>
 
                 <div>
@@ -482,45 +482,34 @@
                     <input type="text" id="input-channel-name" required placeholder="e.g., Channel CH-01 (East Collector)" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900">
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label for="input-channel-length" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Total Length (m) *</label>
-                        <input type="number" id="input-channel-length" step="0.1" min="1" max="50000" required oninput="updateSegmentationPreview()" placeholder="e.g., 123.0" class="w-full border-2 border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Standard Bay</label>
-                        <div class="bg-slate-100 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-600">4.10 m</div>
-                    </div>
-                </div>
-
                 <div class="space-y-2">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Channel Coordinates (m)</p>
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="input-start-easting" class="block text-[11px] font-bold text-slate-600 mb-1">Easting at 0+000</label>
-                            <input type="number" step="any" id="input-start-easting" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                            <label for="input-start-easting" class="block text-[11px] font-bold text-slate-600 mb-1">Easting at 0+000.000</label>
+                            <input type="number" step="any" id="input-start-easting" required oninput="updateSegmentationPreview()" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
                         </div>
                         <div>
-                            <label for="input-start-northing" class="block text-[11px] font-bold text-slate-600 mb-1">Northing at 0+000</label>
-                            <input type="number" step="any" id="input-start-northing" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                            <label for="input-start-northing" class="block text-[11px] font-bold text-slate-600 mb-1">Northing at 0+000.000</label>
+                            <input type="number" step="any" id="input-start-northing" required oninput="updateSegmentationPreview()" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
                         </div>
                         <div>
                             <label for="input-end-easting" class="block text-[11px] font-bold text-slate-600 mb-1">Easting at end</label>
-                            <input type="number" step="any" id="input-end-easting" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                            <input type="number" step="any" id="input-end-easting" required oninput="updateSegmentationPreview()" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
                         </div>
                         <div>
                             <label for="input-end-northing" class="block text-[11px] font-bold text-slate-600 mb-1">Northing at end</label>
-                            <input type="number" step="any" id="input-end-northing" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                            <input type="number" step="any" id="input-end-northing" required oninput="updateSegmentationPreview()" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
                         </div>
                     </div>
-                    <p class="text-[11px] text-slate-500">Section coordinates are interpolated between these endpoints.</p>
+                    <p class="text-[11px] text-slate-500">Channel length uses the straight-line distance between endpoints. Section E/N values are interpolated along it.</p>
                 </div>
 
                 <!-- Live Chainage Calculation Preview -->
                 <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs space-y-1">
                     <p class="font-bold text-amber-900 uppercase tracking-wider text-[10px]">Auto-Segmentation Preview</p>
-                    <p id="preview-chainage-range" class="font-mono font-bold text-slate-900 text-sm">0+000 → 0+000.0</p>
-                    <p id="preview-sections-breakdown" class="text-amber-800">Enter length to calculate 4.1m sections.</p>
+                    <p id="preview-chainage-range" class="font-mono font-bold text-slate-900 text-sm">0+000.000 → 0+000.000</p>
+                    <p id="preview-sections-breakdown" class="text-amber-800">Enter the start and end coordinates to calculate the channel length and 4.100m sections.</p>
                 </div>
 
                 <div class="flex items-center justify-between pt-2 gap-2">
@@ -542,7 +531,7 @@
             <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
                 <div>
                     <h3 class="text-lg font-extrabold">Batch Range Update</h3>
-                    <p class="text-xs text-slate-400">Update consecutive 4.1m bays in one step</p>
+                    <p class="text-xs text-slate-400">Update consecutive 4.100m bays in one step</p>
                 </div>
                 <button onclick="closeModal('modal-range')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -689,7 +678,7 @@
         /* ==========================================================================
            1. CONSTANTS & STATE MANAGEMENT
            ========================================================================== */
-        const BAY_LENGTH = 4.1; // Standard 4.1m trapezoidal channel section length
+        const BAY_LENGTH = 4.1; // Standard 4.100m trapezoidal channel section length
         const STORAGE_KEY = 'channel_track_pwa_v1';
 
         const STATUS_META = {
@@ -738,27 +727,25 @@
         };
 
         /* ==========================================================================
-           2. CHAINAGE FORMATTING & SEGMENTATION ENGINE (4.1m Bays from 0+000)
+           2. CHAINAGE FORMATTING & SEGMENTATION ENGINE (4.100m Bays from 0+000)
            ========================================================================== */
         /**
-         * Formats a distance in meters into civil engineering chainage notation (e.g., 0+000, 0+004.1, 1+230.0)
+         * Formats a distance in meters into civil chainage with millimeter precision.
          */
-        function formatChainage(meters, forceDecimal = false) {
-            const rounded = Math.round(meters * 10) / 10;
-            const km = Math.floor(rounded / 1000);
-            const rem = rounded - (km * 1000);
-            const intPart = Math.floor(rem);
-            const decPart = Math.round((rem - intPart) * 10);
+        function formatChainage(meters) {
+            const totalMillimeters = Math.round(meters * 1000);
+            const km = Math.floor(totalMillimeters / 1000000);
+            const remainder = ((totalMillimeters - (km * 1000000)) / 1000).toFixed(3);
+            return `${km}+${remainder.padStart(7, '0')}`;
+        }
 
-            const paddedInt = String(intPart).padStart(3, '0');
-            if (decPart === 0 && !forceDecimal) {
-                return `${km}+${paddedInt}`;
-            }
-            return `${km}+${paddedInt}.${decPart}`;
+        function calculateChannelLength(coordinates) {
+            const [startEasting, startNorthing, endEasting, endNorthing] = coordinates;
+            return Math.round(Math.hypot(endEasting - startEasting, endNorthing - startNorthing) * 1000) / 1000;
         }
 
         /**
-         * Generates 4.1-meter sections starting at 0+000 up to totalLength.
+         * Generates 4.100-meter sections starting at 0+000 up to totalLength.
          * Preserves existing section progress if channel length is edited.
          */
         function generateSections(totalLength, existingSections = []) {
@@ -766,16 +753,16 @@
             let currentStart = 0;
             let index = 1;
 
-            // Avoid floating point drift by working in tenths of a meter
-            const totalTenths = Math.round(totalLength * 10);
-            const bayTenths = Math.round(BAY_LENGTH * 10); // 41 tenths
+            // Avoid floating point drift by working in millimeters
+            const totalMillimeters = Math.round(totalLength * 1000);
+            const bayMillimeters = Math.round(BAY_LENGTH * 1000);
 
-            let startTenths = 0;
-            while (startTenths < totalTenths) {
-                const endTenths = Math.min(startTenths + bayTenths, totalTenths);
-                const startM = startTenths / 10;
-                const endM = endTenths / 10;
-                const segLength = Math.round((endM - startM) * 10) / 10;
+            let startMillimeters = 0;
+            while (startMillimeters < totalMillimeters) {
+                const endMillimeters = Math.min(startMillimeters + bayMillimeters, totalMillimeters);
+                const startM = startMillimeters / 1000;
+                const endM = endMillimeters / 1000;
+                const segLength = (endMillimeters - startMillimeters) / 1000;
 
                 const prev = existingSections[index - 1];
                 sections.push({
@@ -784,8 +771,8 @@
                     startM: startM,
                     endM: endM,
                     length: segLength,
-                    startChainage: formatChainage(startM, startM > 0),
-                    endChainage: formatChainage(endM, true),
+                    startChainage: formatChainage(startM),
+                    endChainage: formatChainage(endM),
                     status: prev ? prev.status : 'not_started',
                     dates: prev && prev.dates ? { ...prev.dates } : {
                         excavated: null,
@@ -794,7 +781,7 @@
                     }
                 });
 
-                startTenths = endTenths;
+                startMillimeters = endMillimeters;
                 index++;
             }
             return sections;
@@ -863,7 +850,7 @@
             const d1 = getOffsetDateISO(1);
             const d0 = getTodayISO();
 
-            const sample1Sections = generateSections(82.0); // Exactly 20 bays of 4.1m
+            const sample1Sections = generateSections(82.0); // Exactly 20 bays of 4.100m
             sample1Sections.forEach((sec, idx) => {
                 if (idx < 6) {
                     sec.status = 'casted';
@@ -877,7 +864,7 @@
                 }
             });
 
-            const sample2Sections = generateSections(50.0); // 12 bays of 4.1m + 1 remainder bay of 0.8m
+            const sample2Sections = generateSections(50.0); // 12 bays of 4.100m + 1 remainder bay of 0.800m
             sample2Sections.forEach((sec, idx) => {
                 if (idx < 3) {
                     sec.status = 'casted';
@@ -968,22 +955,23 @@
             appState.channels.forEach(ch => {
                 const opt = document.createElement('option');
                 opt.value = ch.id;
-                const endCh = formatChainage(ch.totalLength, true);
-                opt.textContent = `${ch.name} (${ch.totalLength.toFixed(1)}m | 0+000 → ${endCh})`;
+                const endCh = formatChainage(ch.totalLength);
+                opt.textContent = `${ch.name} (${ch.totalLength.toFixed(3)}m | 0+000.000 → ${endCh})`;
                 if (ch.id === appState.activeChannelId) opt.selected = true;
                 select.appendChild(opt);
             });
         }
 
         function renderChannelKPIs(channel) {
-            const endChainage = formatChainage(channel.totalLength, true);
+            const endChainage = formatChainage(channel.totalLength);
             document.getElementById('channel-title').textContent = channel.name;
-            document.getElementById('channel-chainage-badge').textContent = `0+000 → ${endChainage}`;
+            document.getElementById('channel-chainage-badge').textContent = `0+000.000 → ${endChainage}`;
 
-            const fullBays = channel.sections.filter(s => Math.abs(s.length - BAY_LENGTH) < 0.05).length;
-            const remBay = channel.sections.find(s => Math.abs(s.length - BAY_LENGTH) >= 0.05);
-            let subText = `Total Length: ${channel.totalLength.toFixed(1)} m • ${channel.sections.length} Sections (${fullBays} × 4.1m`;
-            if (remBay) subText += ` + 1 × ${remBay.length.toFixed(1)}m end bay)`;
+            const isStandardBay = (section) => Math.round(section.length * 1000) === Math.round(BAY_LENGTH * 1000);
+            const fullBays = channel.sections.filter(isStandardBay).length;
+            const remBay = channel.sections.find(section => !isStandardBay(section));
+            let subText = `Total Length: ${channel.totalLength.toFixed(3)} m • ${channel.sections.length} Sections (${fullBays} × 4.100m`;
+            if (remBay) subText += ` + 1 × ${remBay.length.toFixed(3)}m end bay)`;
             else subText += `)`;
             document.getElementById('channel-subtitle').textContent = subText;
 
@@ -1003,19 +991,19 @@
             const total = channel.totalLength || 1;
             const pct = (val) => Math.round((val / total) * 100);
 
-            document.getElementById('kpi-not-started-m').textContent = `${stats.not_started.m.toFixed(1)}m`;
+            document.getElementById('kpi-not-started-m').textContent = `${stats.not_started.m.toFixed(3)}m`;
             document.getElementById('kpi-not-started-pct').textContent = `${pct(stats.not_started.m)}%`;
             document.getElementById('kpi-not-started-cnt').textContent = `${stats.not_started.count} bays`;
 
-            document.getElementById('kpi-excavated-m').textContent = `${stats.excavated.m.toFixed(1)}m`;
+            document.getElementById('kpi-excavated-m').textContent = `${stats.excavated.m.toFixed(3)}m`;
             document.getElementById('kpi-excavated-pct').textContent = `${pct(stats.excavated.m)}%`;
             document.getElementById('kpi-excavated-cnt').textContent = `${stats.excavated.count} bays`;
 
-            document.getElementById('kpi-ready-m').textContent = `${stats.ready.m.toFixed(1)}m`;
+            document.getElementById('kpi-ready-m').textContent = `${stats.ready.m.toFixed(3)}m`;
             document.getElementById('kpi-ready-pct').textContent = `${pct(stats.ready.m)}%`;
             document.getElementById('kpi-ready-cnt').textContent = `${stats.ready.count} bays`;
 
-            document.getElementById('kpi-casted-m').textContent = `${stats.casted.m.toFixed(1)}m`;
+            document.getElementById('kpi-casted-m').textContent = `${stats.casted.m.toFixed(3)}m`;
             document.getElementById('kpi-casted-pct').textContent = `${pct(stats.casted.m)}%`;
             document.getElementById('kpi-casted-cnt').textContent = `${stats.casted.count} bays`;
 
@@ -1027,7 +1015,7 @@
             document.getElementById('bar-casted').style.width = `${castedPct}%`;
             document.getElementById('bar-ready').style.width = `${readyPct}%`;
             document.getElementById('bar-excavated').style.width = `${excavPct}%`;
-            document.getElementById('overall-casted-summary').textContent = `${castedPct.toFixed(1)}% Casted (${stats.casted.m.toFixed(1)}m / ${channel.totalLength.toFixed(1)}m)`;
+            document.getElementById('overall-casted-summary').textContent = `${castedPct.toFixed(1)}% Casted (${stats.casted.m.toFixed(3)}m / ${channel.totalLength.toFixed(3)}m)`;
         }
 
         function renderSectionsGrid(channel) {
@@ -1040,7 +1028,7 @@
             });
 
             if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500 font-medium">No 4.1m sections match the selected status filter.</div>`;
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500 font-medium">No 4.100m sections match the selected status filter.</div>`;
                 return;
             }
 
@@ -1066,7 +1054,7 @@
                     </div>
 
                     <div class="flex items-center justify-between w-full pt-2 border-t border-black/5 text-[11px]">
-                        <span class="font-mono font-bold text-slate-700">${sec.length.toFixed(1)}m</span>
+                        <span class="font-mono font-bold text-slate-700">${sec.length.toFixed(3)}m</span>
                         <span class="font-mono text-slate-500 truncate max-w-[85px]">${activeDate ? activeDate.slice(5) : '—'}</span>
                     </div>
                 `;
@@ -1108,7 +1096,7 @@
                 container.innerHTML = `
                     <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
                         <p class="font-bold text-slate-800">No dated field progress logged yet</p>
-                        <p class="text-xs text-slate-500 mt-1">Update any 4.1m section on the Chainage Strip Map to record daily production.</p>
+                        <p class="text-xs text-slate-500 mt-1">Update any 4.100m section on the Chainage Strip Map to record daily production.</p>
                     </div>
                 `;
                 return;
@@ -1135,7 +1123,7 @@
                         <div class="rounded-xl p-3 border ${colorClasses}">
                             <div class="flex items-center justify-between mb-1.5">
                                 <span class="text-xs font-extrabold uppercase tracking-wide">${label}</span>
-                                <span class="font-mono text-xs font-extrabold">${items.length} bays • ${sumM(items).toFixed(1)} m</span>
+                                <span class="font-mono text-xs font-extrabold">${items.length} bays • ${sumM(items).toFixed(3)} m</span>
                             </div>
                             <div class="flex flex-wrap gap-1">${tags} ${extra}</div>
                         </div>
@@ -1150,9 +1138,9 @@
                                 <span class="text-xs font-bold text-slate-500">${formatReadableDate(dateStr)}</span>
                             </div>
                             <div class="flex items-center gap-2 text-xs font-mono font-bold">
-                                <span class="text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg">Excav: ${exM.toFixed(1)}m</span>
-                                <span class="text-sky-700 bg-sky-50 border border-sky-200 px-2 py-1 rounded-lg">Ready: ${rdM.toFixed(1)}m</span>
-                                <span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">Casted: ${caM.toFixed(1)}m</span>
+                                <span class="text-amber-700 bg-amber-50 border border-amber-200 px-2 py-1 rounded-lg">Excav: ${exM.toFixed(3)}m</span>
+                                <span class="text-sky-700 bg-sky-50 border border-sky-200 px-2 py-1 rounded-lg">Ready: ${rdM.toFixed(3)}m</span>
+                                <span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">Casted: ${caM.toFixed(3)}m</span>
                             </div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -1256,7 +1244,7 @@
             appState.editingSectionId = sectionId;
             document.getElementById('modal-sec-number').textContent = `Section #${sec.index}`;
             document.getElementById('modal-sec-chainage').textContent = `${sec.startChainage} → ${sec.endChainage}`;
-            document.getElementById('modal-sec-length').textContent = `${sec.length.toFixed(2)} m`;
+            document.getElementById('modal-sec-length').textContent = `${sec.length.toFixed(3)} m`;
             document.getElementById('modal-sec-date').value = document.getElementById('active-work-date').value || getTodayISO();
 
             // Highlight current status button
@@ -1326,7 +1314,7 @@
             });
 
             document.getElementById('selected-count-badge').textContent = `${appState.selectedSectionIds.size} bay${appState.selectedSectionIds.size > 1 ? 's' : ''} selected`;
-            document.getElementById('selected-meters-badge').textContent = `${totalMeters.toFixed(1)} m linear total`;
+            document.getElementById('selected-meters-badge').textContent = `${totalMeters.toFixed(3)} m linear total`;
             bar.classList.remove('hidden');
         }
 
@@ -1414,7 +1402,6 @@
         function openChannelModal(mode) {
             document.getElementById('channel-form-mode').value = mode;
             const nameInput = document.getElementById('input-channel-name');
-            const lenInput = document.getElementById('input-channel-length');
             const delBtn = document.getElementById('btn-delete-channel');
             const coordinateInputs = [
                 document.getElementById('input-start-easting'),
@@ -1428,10 +1415,9 @@
                 if (!ch) return;
                 document.getElementById('modal-channel-title').textContent = 'Edit Trapezoidal Channel';
                 nameInput.value = ch.name;
-                lenInput.value = ch.totalLength;
-                coordinateInputs.forEach(input => { input.required = false; });
                 coordinateInputs.forEach(input => {
-                    input.previousElementSibling.textContent = input.previousElementSibling.textContent.replace(/\s+\*$/, '');
+                    input.required = true;
+                    input.previousElementSibling.textContent = input.previousElementSibling.textContent.replace(/\s+\*$/, '') + ' *';
                 });
                 coordinateInputs[0].value = ch.startEasting ?? '';
                 coordinateInputs[1].value = ch.startNorthing ?? '';
@@ -1441,7 +1427,6 @@
             } else {
                 document.getElementById('modal-channel-title').textContent = 'New Trapezoidal Channel';
                 nameInput.value = '';
-                lenInput.value = '';
                 coordinateInputs.forEach(input => {
                     input.required = true;
                     input.value = '';
@@ -1455,32 +1440,43 @@
         }
 
         function updateSegmentationPreview() {
-            const val = parseFloat(document.getElementById('input-channel-length').value);
+            const coordinateInputs = [
+                document.getElementById('input-start-easting'),
+                document.getElementById('input-start-northing'),
+                document.getElementById('input-end-easting'),
+                document.getElementById('input-end-northing')
+            ];
+            const coordinates = coordinateInputs.map(input => input.value === '' ? NaN : Number(input.value));
             const rangeEl = document.getElementById('preview-chainage-range');
             const descEl = document.getElementById('preview-sections-breakdown');
 
-            if (isNaN(val) || val <= 0) {
-                rangeEl.textContent = '0+000 → 0+000.0';
-                descEl.textContent = 'Enter total channel length in meters.';
+            if (!coordinates.every(Number.isFinite)) {
+                rangeEl.textContent = '0+000.000 → 0+000.000';
+                descEl.textContent = 'Enter the start and end coordinates to calculate the channel length.';
                 return;
             }
 
-            const endCh = formatChainage(val, true);
-            const previewSecs = generateSections(val);
-            const fullCount = previewSecs.filter(s => Math.abs(s.length - BAY_LENGTH) < 0.05).length;
-            const rem = previewSecs.find(s => Math.abs(s.length - BAY_LENGTH) >= 0.05);
+            const length = calculateChannelLength(coordinates);
+            if (length < 1 || length > 50000) {
+                rangeEl.textContent = `0+000.000 → ${formatChainage(length)}`;
+                descEl.textContent = 'Endpoint distance must be between 1.000m and 50,000.000m.';
+                return;
+            }
 
-            rangeEl.textContent = `0+000 → ${endCh}`;
+            const previewSecs = generateSections(length);
+            const fullCount = previewSecs.filter(s => Math.round(s.length * 1000) === Math.round(BAY_LENGTH * 1000)).length;
+            const rem = previewSecs.find(s => Math.round(s.length * 1000) !== Math.round(BAY_LENGTH * 1000));
+
+            rangeEl.textContent = `0+000.000 → ${formatChainage(length)}`;
             descEl.textContent = rem
-                ? `${previewSecs.length} total sections: ${fullCount} standard bays @ 4.1m + 1 end bay @ ${rem.length.toFixed(1)}m.`
-                : `${previewSecs.length} exact sections @ 4.1m each.`;
+                ? `Total length: ${length.toFixed(3)}m • ${previewSecs.length} sections: ${fullCount} standard bays @ 4.100m + 1 end bay @ ${rem.length.toFixed(3)}m.`
+                : `Total length: ${length.toFixed(3)}m • ${previewSecs.length} exact sections @ 4.100m each.`;
         }
 
         function saveChannel(e) {
             e.preventDefault();
             const mode = document.getElementById('channel-form-mode').value;
             const name = document.getElementById('input-channel-name').value.trim();
-            const length = Math.round(parseFloat(document.getElementById('input-channel-length').value) * 10) / 10;
             const coordinateInputs = [
                 document.getElementById('input-start-easting'),
                 document.getElementById('input-start-northing'),
@@ -1488,11 +1484,16 @@
                 document.getElementById('input-end-northing')
             ];
             const coordinates = coordinateInputs.map(input => input.value === '' ? null : Number(input.value));
+            const length = coordinates.every(value => value !== null && Number.isFinite(value))
+                ? calculateChannelLength(coordinates)
+                : NaN;
 
-            if (!name || isNaN(length) || length <= 0) return;
-            if ((mode === 'create' || coordinates.some(value => value !== null)) &&
-                !coordinates.every(value => value !== null && Number.isFinite(value))) {
+            if (!name || !coordinates.every(value => value !== null && Number.isFinite(value))) {
                 showToast('Enter all four channel endpoint coordinates');
+                return;
+            }
+            if (length < 1 || length > 50000) {
+                showToast('Endpoint distance must be between 1.000m and 50,000.000m');
                 return;
             }
 
@@ -1516,12 +1517,10 @@
                 if (ch) {
                     ch.name = name;
                     ch.totalLength = length;
-                    if (coordinates.every(value => value !== null)) {
-                        ch.startEasting = coordinates[0];
-                        ch.startNorthing = coordinates[1];
-                        ch.endEasting = coordinates[2];
-                        ch.endNorthing = coordinates[3];
-                    }
+                    ch.startEasting = coordinates[0];
+                    ch.startNorthing = coordinates[1];
+                    ch.endEasting = coordinates[2];
+                    ch.endNorthing = coordinates[3];
                     ch.sections = generateSections(length, ch.sections);
                     showToast(`Updated "${name}"`);
                 }
@@ -1570,7 +1569,7 @@
                         coordinates ? coordinates.start.northing.toFixed(3) : '',
                         coordinates ? coordinates.end.easting.toFixed(3) : '',
                         coordinates ? coordinates.end.northing.toFixed(3) : '',
-                        sec.length.toFixed(1),
+                        sec.length.toFixed(3),
                         STATUS_META[sec.status].label,
                         sec.dates.excavated || '',
                         sec.dates.ready || '',
@@ -1671,7 +1670,7 @@
             const manifest = {
                 name: 'ChannelTrack Civil — Trapezoidal Channel Progress',
                 short_name: 'ChannelTrack',
-                description: 'Offline field progress tracker for 4.1m trapezoidal channel sections.',
+                description: 'Offline field progress tracker for 4.100m trapezoidal channel sections.',
                 start_url: '.',
                 display: 'standalone',
                 background_color: '#f1f5f9',

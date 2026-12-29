@@ -188,7 +188,7 @@
                 <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
             </div>
             <h2 class="text-xl font-extrabold text-slate-900">No Trapezoidal Channels Found</h2>
-            <p class="text-sm text-slate-600 mt-2">Create your first channel with its total length in meters. The system will automatically divide it into 4.1m sections starting at chainage <span class="font-mono font-bold text-slate-800">0+000</span>.</p>
+            <p class="text-sm text-slate-600 mt-2">Create your first channel with its total length and start/end Easting and Northing. The system will automatically divide it into 4.1m sections starting at chainage <span class="font-mono font-bold text-slate-800">0+000</span>.</p>
             <button onclick="openChannelModal('create')" class="mt-5 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-3 rounded-xl shadow transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                 <span>Create First Channel</span>
@@ -349,7 +349,7 @@
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="text-lg font-extrabold text-slate-900">Daily Construction Progress Log</h3>
-                        <p class="text-xs text-slate-500">Aggregated daily outputs across Excavation, Ready for Casting, and Casted concrete bays.</p>
+                        <p class="text-xs text-slate-500">Daily outputs by section, including interpolated Easting and Northing coordinates.</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <select id="daily-scope-select" onchange="renderDailyLog()" class="bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none">
@@ -466,7 +466,7 @@
 
     <!-- MODAL 2: Create / Edit Trapezoidal Channel -->
     <div id="modal-channel" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
+        <div class="bg-white w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl border border-slate-200 animate-slide-up">
             <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
                 <h3 id="modal-channel-title" class="text-lg font-extrabold">New Trapezoidal Channel</h3>
                 <button onclick="closeModal('modal-channel')" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
@@ -491,6 +491,29 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Standard Bay</label>
                         <div class="bg-slate-100 border-2 border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold text-slate-600">4.10 m</div>
                     </div>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-700">Channel Coordinates (m)</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="input-start-easting" class="block text-[11px] font-bold text-slate-600 mb-1">Easting at 0+000</label>
+                            <input type="number" step="any" id="input-start-easting" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                        </div>
+                        <div>
+                            <label for="input-start-northing" class="block text-[11px] font-bold text-slate-600 mb-1">Northing at 0+000</label>
+                            <input type="number" step="any" id="input-start-northing" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                        </div>
+                        <div>
+                            <label for="input-end-easting" class="block text-[11px] font-bold text-slate-600 mb-1">Easting at end</label>
+                            <input type="number" step="any" id="input-end-easting" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                        </div>
+                        <div>
+                            <label for="input-end-northing" class="block text-[11px] font-bold text-slate-600 mb-1">Northing at end</label>
+                            <input type="number" step="any" id="input-end-northing" required class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-slate-900">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Section coordinates are interpolated between these endpoints.</p>
                 </div>
 
                 <!-- Live Chainage Calculation Preview -->
@@ -777,6 +800,33 @@
             return sections;
         }
 
+        function getSectionCoordinates(channel, section) {
+            const startEasting = Number(channel.startEasting);
+            const startNorthing = Number(channel.startNorthing);
+            const endEasting = Number(channel.endEasting);
+            const endNorthing = Number(channel.endNorthing);
+            if (![startEasting, startNorthing, endEasting, endNorthing].every(Number.isFinite) || channel.totalLength <= 0) {
+                return null;
+            }
+
+            const coordinateAt = (distance) => {
+                const ratio = distance / channel.totalLength;
+                return {
+                    easting: startEasting + (endEasting - startEasting) * ratio,
+                    northing: startNorthing + (endNorthing - startNorthing) * ratio
+                };
+            };
+
+            return {
+                start: coordinateAt(section.startM),
+                end: coordinateAt(section.endM)
+            };
+        }
+
+        function formatCoordinatePoint(point) {
+            return `E ${point.easting.toFixed(3)}, N ${point.northing.toFixed(3)}`;
+        }
+
         /* ==========================================================================
            3. STORAGE & SEED DATA INITIALIZATION
            ========================================================================== */
@@ -1044,6 +1094,7 @@
                                 channelName: ch.name,
                                 index: sec.index,
                                 chainage: `${sec.startChainage} → ${sec.endChainage}`,
+                                coordinates: getSectionCoordinates(ch, sec),
                                 length: sec.length
                             });
                         }
@@ -1073,9 +1124,12 @@
 
                 const renderStageBadgeList = (items, colorClasses, label) => {
                     if (items.length === 0) return '';
-                    const tags = items.slice(0, 8).map(it =>
-                        `<span class="inline-block font-mono text-[11px] bg-white/80 border border-black/10 px-2 py-0.5 rounded-md">${scope === 'all' ? it.channelName.split(' ')[0] + ' ' : ''}#${it.index} (${it.chainage})</span>`
-                    ).join(' ');
+                    const tags = items.slice(0, 8).map(it => {
+                        const coordinates = it.coordinates
+                            ? `${formatCoordinatePoint(it.coordinates.start)} → ${formatCoordinatePoint(it.coordinates.end)}`
+                            : 'E/N not set';
+                        return `<span class="inline-flex flex-col font-mono text-[11px] bg-white/80 border border-black/10 px-2 py-1 rounded-md"><span>${scope === 'all' ? it.channelName.split(' ')[0] + ' ' : ''}#${it.index} (${it.chainage})</span><span class="text-[10px] text-slate-600">${coordinates}</span></span>`;
+                    }).join(' ');
                     const extra = items.length > 8 ? `<span class="text-[11px] font-bold opacity-75">+${items.length - 8} more</span>` : '';
                     return `
                         <div class="rounded-xl p-3 border ${colorClasses}">
@@ -1362,6 +1416,12 @@
             const nameInput = document.getElementById('input-channel-name');
             const lenInput = document.getElementById('input-channel-length');
             const delBtn = document.getElementById('btn-delete-channel');
+            const coordinateInputs = [
+                document.getElementById('input-start-easting'),
+                document.getElementById('input-start-northing'),
+                document.getElementById('input-end-easting'),
+                document.getElementById('input-end-northing')
+            ];
 
             if (mode === 'edit') {
                 const ch = getActiveChannel();
@@ -1369,11 +1429,24 @@
                 document.getElementById('modal-channel-title').textContent = 'Edit Trapezoidal Channel';
                 nameInput.value = ch.name;
                 lenInput.value = ch.totalLength;
+                coordinateInputs.forEach(input => { input.required = false; });
+                coordinateInputs.forEach(input => {
+                    input.previousElementSibling.textContent = input.previousElementSibling.textContent.replace(/\s+\*$/, '');
+                });
+                coordinateInputs[0].value = ch.startEasting ?? '';
+                coordinateInputs[1].value = ch.startNorthing ?? '';
+                coordinateInputs[2].value = ch.endEasting ?? '';
+                coordinateInputs[3].value = ch.endNorthing ?? '';
                 delBtn.classList.remove('hidden');
             } else {
                 document.getElementById('modal-channel-title').textContent = 'New Trapezoidal Channel';
                 nameInput.value = '';
                 lenInput.value = '';
+                coordinateInputs.forEach(input => {
+                    input.required = true;
+                    input.value = '';
+                    input.previousElementSibling.textContent = `${input.previousElementSibling.textContent.replace(/\s+\*$/, '')} *`;
+                });
                 delBtn.classList.add('hidden');
             }
 
@@ -1408,14 +1481,30 @@
             const mode = document.getElementById('channel-form-mode').value;
             const name = document.getElementById('input-channel-name').value.trim();
             const length = Math.round(parseFloat(document.getElementById('input-channel-length').value) * 10) / 10;
+            const coordinateInputs = [
+                document.getElementById('input-start-easting'),
+                document.getElementById('input-start-northing'),
+                document.getElementById('input-end-easting'),
+                document.getElementById('input-end-northing')
+            ];
+            const coordinates = coordinateInputs.map(input => input.value === '' ? null : Number(input.value));
 
             if (!name || isNaN(length) || length <= 0) return;
+            if ((mode === 'create' || coordinates.some(value => value !== null)) &&
+                !coordinates.every(value => value !== null && Number.isFinite(value))) {
+                showToast('Enter all four channel endpoint coordinates');
+                return;
+            }
 
             if (mode === 'create') {
                 const newCh = {
                     id: `ch_${Date.now()}`,
                     name: name,
                     totalLength: length,
+                    startEasting: coordinates[0],
+                    startNorthing: coordinates[1],
+                    endEasting: coordinates[2],
+                    endNorthing: coordinates[3],
                     createdAt: getTodayISO(),
                     sections: generateSections(length)
                 };
@@ -1427,6 +1516,12 @@
                 if (ch) {
                     ch.name = name;
                     ch.totalLength = length;
+                    if (coordinates.every(value => value !== null)) {
+                        ch.startEasting = coordinates[0];
+                        ch.startNorthing = coordinates[1];
+                        ch.endEasting = coordinates[2];
+                        ch.endNorthing = coordinates[3];
+                    }
                     ch.sections = generateSections(length, ch.sections);
                     showToast(`Updated "${name}"`);
                 }
@@ -1460,16 +1555,21 @@
            ========================================================================== */
         function exportCSVReport() {
             const rows = [
-                ['Channel Name', 'Section #', 'Start Chainage', 'End Chainage', 'Length (m)', 'Current Status', 'Excavated Date', 'Ready for Casting Date', 'Casted Date']
+                ['Channel Name', 'Section #', 'Start Chainage', 'End Chainage', 'Start Easting (m)', 'Start Northing (m)', 'End Easting (m)', 'End Northing (m)', 'Length (m)', 'Current Status', 'Excavated Date', 'Ready for Casting Date', 'Casted Date']
             ];
 
             appState.channels.forEach(ch => {
                 ch.sections.forEach(sec => {
+                    const coordinates = getSectionCoordinates(ch, sec);
                     rows.push([
                         `"${ch.name.replace(/"/g, '""')}"`,
                         sec.index,
                         sec.startChainage,
                         sec.endChainage,
+                        coordinates ? coordinates.start.easting.toFixed(3) : '',
+                        coordinates ? coordinates.start.northing.toFixed(3) : '',
+                        coordinates ? coordinates.end.easting.toFixed(3) : '',
+                        coordinates ? coordinates.end.northing.toFixed(3) : '',
                         sec.length.toFixed(1),
                         STATUS_META[sec.status].label,
                         sec.dates.excavated || '',
